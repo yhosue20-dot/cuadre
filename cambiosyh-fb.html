@@ -2505,6 +2505,7 @@ function estadoData(cliId, pub){
     }
     if(o.nota && !pub) det+=" · "+o.nota;
     else if(o.nota && pub && !/cruce|munich|zelle en tr/i.test(o.nota)) det+=" · "+o.nota;
+    if(o.detCli) det = o.detCli;   // texto limpio para el cliente (ej. ventas Zelle pagadas con USDT)
     let monto = o.tipo==="directa" ? (o.cliP===cliId?o.totalC:o.total) : (o.tipo==="abono"?o.monto:(o.tipo==="cambio"?o.montoD:o.total||o.monto));
     if((o.moneda&&o.moneda!=="COP"&&o.tipo==="abono")||o.tipo==="cambio") monto=Math.round(Math.abs(delta));
     return { n:o.n, iso:o.fecha, fecha:fs, det, monto, delta, saldo, mon:monUnica, montoNat, saldoNat,
