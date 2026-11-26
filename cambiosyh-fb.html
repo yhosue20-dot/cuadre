@@ -393,7 +393,7 @@ function save(sinTocar){
   catch(e){
     // el navegador se quedó sin espacio: los datos igual quedan en la nube.
     // liberamos la copia vieja de la versión con Google Sheets si existe y seguimos.
-    try{ Object.keys(localStorage).forEach(k=>{ if(k!==LSK && /^cambiosyh_(?!fb)/.test(k)) localStorage.removeItem(k); }); localStorage.setItem(LSK, JSON.stringify(S)); }
+    try{ Object.keys(localStorage).forEach(k=>{ if(k!==LSK && /^cambiosyh_v\d/.test(k)) localStorage.removeItem(k); }); localStorage.setItem(LSK, JSON.stringify(S)); }
     catch(e2){ if(!window._avisoLS){ window._avisoLS=1; try{ toast("Memoria del navegador llena — se guarda solo en la nube"); }catch(e3){} } }
   }
   if(!sinTocar) autoSubir();
