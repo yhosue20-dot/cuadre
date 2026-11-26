@@ -1886,6 +1886,8 @@ function histSeparador(o, prev){
     <div style="flex:1;height:1px;background:var(--gold);opacity:.5"></div></div>`;
 }
 let histOrden="registro";
+let histMax=100;
+function histVerMas(){ histMax+=200; renderHist(); }
 function setHistOrden(v){
   histOrden=v;
   document.querySelectorAll("#histOrden .chip").forEach(c=>c.classList.toggle("on",c.dataset.o===v));
@@ -1909,6 +1911,9 @@ function renderHist(){
   // "fecha"    = como ocurrieron en la realidad
   list.sort((a,b)=> histOrden==="registro" ? b.n-a.n : (b.fecha<a.fecha?-1:b.fecha>a.fecha?1:b.n-a.n));
   renderCorte(dia);
+  const filtrando = !!(dia||fq||ft!=="todos");
+  const totalList=list.length;
+  if(!filtrando && list.length>histMax) list.length=histMax;
   if(!list.length){ $("histList").innerHTML=`<div class="empty">${dia?"Sin operaciones ese día.":"Sin operaciones todavía."}</div>`; return; }
   $("histList").innerHTML=list.map((o,i)=>{
     const sep=histSeparador(o, i>0?list[i-1]:null);
@@ -1960,7 +1965,9 @@ function renderHist(){
         <button class="mini" onclick="cambiarFechaOp(${o.n})">📅 Fecha</button>
         <button class="mini red" onclick="anularOp(${o.n})">Anular</button></div>`:""}
     </div>`;
-  }).join("");
+  }).join("") + ((!filtrando && totalList>list.length)
+    ? `<button class="btn g" style="margin:12px 0" onclick="histVerMas()">Ver más (${list.length} de ${totalList})</button>`
+    : "");
 }
 
 /* ---------- CORTE DEL DÍA ---------- */
@@ -2580,7 +2587,7 @@ function abrirEstado(cliId, mantener){
     const suf = m==="COP" ? "" : " "+m;
     const okC=!r.inicial && concCliOk(cliId,r.n);
     return `<tr style="${r.inicial?"":"cursor:pointer"}${okC?";opacity:.5":""}" ${r.inicial?"":`onclick="marcarMovCli('${cliId}',${r.n})"`}>
-      <td style="padding:6px 2px;border-top:1px dashed var(--line);font-size:14px;width:20px">${r.inicial?"":(okC?'<span style="color:#3ec98a">☑</span>':'<span style="color:var(--mut2)">☐</span>')}</td>
+      <td style="padding:6px 2px;border-top:1px dashed var(--line);font-size:16px;width:20px;position:sticky;left:0;background:var(--surface);z-index:1">${r.inicial?"":(okC?'<span style="color:#3ec98a">☑</span>':'<span style="color:var(--mut2)">☐</span>')}</td>
       <td style="padding:6px 4px;border-top:1px dashed var(--line);font-size:12px;white-space:nowrap">${r.inicial?"":`<a href="javascript:void(0)" onclick="event.stopPropagation();desdeMov('${cliId}',${r.n})" title="Empezar el PDF desde aquí" style="color:var(--acc);text-decoration:none;font-weight:700;margin-right:5px">▸</a>`}${r.fecha}</td>
       <td style="padding:6px 4px;border-top:1px dashed var(--line);font-size:12px${r.inicial?";color:var(--mut)":""}">${esc(r.det)}${r.modo?`<br><small style="color:var(--mut2)">${r.modo}</small>`:""}</td>
       <td class="num ${r.inicial?"":(r.delta>0?"pos":"neg")}" style="padding:6px 4px;border-top:1px dashed var(--line);text-align:right;font-size:12px;white-space:nowrap">${r.inicial?"":(r.delta>0?"+ ":"− ")}${r.mon?fmt(r.montoNat,m)+suf:fmt(r.monto,"COP")}</td>
@@ -2619,7 +2626,7 @@ function abrirEstado(cliId, mantener){
       <span><b class="pos">+ verde</b> = sube lo que te debe</span>
       <span><b class="neg">− rojo</b> = baja, o pasa a tu contra</span>
     </div>
-    <div id="estScroll" style="max-height:42vh;overflow-y:auto;margin-top:8px">
+    <div id="estScroll" style="max-height:42vh;overflow:auto;margin-top:8px">
     <table style="width:100%;border-collapse:collapse">
       <tr style="color:var(--mut);font-size:11px;text-transform:uppercase"><td></td><td>Fecha</td><td>Detalle</td><td style="text-align:right">Monto</td><td style="text-align:right">Saldo acumulado</td></tr>
       ${body}
@@ -2973,7 +2980,7 @@ function abrirExtracto(cuentaId, mantenerScroll){
   const body=rows.length?rows.map(r=>{
     const ok=!r.inicial && concOk(cuentaId,r.n);
     return `<tr style="${r.inicial?"":"cursor:pointer"}${ok?";opacity:.5":""}" ${r.inicial?"":`onclick="marcarMov('${cuentaId}',${r.n})"`}>
-      <td style="padding:6px 2px;border-top:1px dashed var(--line);font-size:14px;width:22px">${r.inicial?"":(ok?'<span style="color:#3ec98a">☑</span>':'<span style="color:var(--mut2)">☐</span>')}</td>
+      <td style="padding:6px 2px;border-top:1px dashed var(--line);font-size:16px;width:22px;position:sticky;left:0;background:var(--surface);z-index:1">${r.inicial?"":(ok?'<span style="color:#3ec98a">☑</span>':'<span style="color:var(--mut2)">☐</span>')}</td>
       <td style="padding:6px 4px;border-top:1px dashed var(--line);font-size:11.5px;white-space:nowrap">${r.inicial?"":`<a href="javascript:void(0)" onclick="event.stopPropagation();desdeMovCta('${cuentaId}',${r.n})" title="Empezar aquí" style="color:var(--acc);text-decoration:none;font-weight:700;margin-right:5px">▸</a>`}${r.fecha}</td>
       <td style="padding:6px 4px;border-top:1px dashed var(--line);font-size:12px">${esc(r.det)}</td>
       <td class="num ${r.delta>=0?'pos':'neg'}" style="padding:6px 4px;border-top:1px dashed var(--line);text-align:right;font-size:12px;white-space:nowrap">${r.delta>=0?"+":""}${fmt(r.delta,c.moneda)}</td>
@@ -3008,7 +3015,7 @@ function abrirExtracto(cuentaId, mantenerScroll){
       </span>
     </div>
     <p class="hint" style="margin:6px 0 0">Toca cada línea cuando la encuentres en el extracto del banco. Lo marcado se atenúa y así no lo revisas dos veces.</p>
-    <div id="extScroll" style="max-height:48vh;overflow-y:auto;margin-top:10px">
+    <div id="extScroll" style="max-height:48vh;overflow:auto;margin-top:10px">
     <table style="width:100%;border-collapse:collapse">
       <tr style="color:var(--mut);font-size:10.5px;text-transform:uppercase"><td></td><td>Fecha</td><td>Detalle</td><td style="text-align:right">Mov.</td><td style="text-align:right">Saldo</td></tr>
       ${body}
@@ -3994,6 +4001,7 @@ async function hashPin(p){
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 function bloquear(){
+  try{ if(Date.now()-(+localStorage.getItem("yhUnlock")||0) < 12*3600000) return; }catch(e){}
   if(!S.pinHash) return;
   const l=$("lockScreen"); if(!l) return;
   l.style.display="flex"; $("lockPin").value=""; $("lockMsg").textContent="";
@@ -4001,7 +4009,7 @@ function bloquear(){
 }
 async function probarPin(){
   const v=$("lockPin").value.trim(); if(!v) return;
-  if(await hashPin(v)===S.pinHash){ $("lockScreen").style.display="none"; $("lockPin").value=""; }
+  if(await hashPin(v)===S.pinHash){ try{localStorage.setItem("yhUnlock",Date.now());}catch(e){} $("lockScreen").style.display="none"; $("lockPin").value=""; }
   else{ $("lockMsg").textContent="Clave incorrecta"; $("lockPin").value=""; $("lockPin").focus(); }
 }
 function renderPin(){
