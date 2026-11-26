@@ -2565,6 +2565,7 @@ function marcarMovCli(cliId, n){
   if(!S.concC) S.concC={};
   const k=cliId+":"+n;
   if(S.concC[k]) delete S.concC[k]; else S.concC[k]=1;
+  pendMarca("concC",k);
   save(); abrirEstado(cliId, true);
 }
 function limpiarConcCli(cliId){
@@ -2909,11 +2910,14 @@ function extractoData(cuentaId){
   });
 }
 // ---- conciliación: ir marcando lo que ya verificaste contra el banco ----
+window.marcasPend=window.marcasPend||{};
+function pendMarca(obj,k){ window.marcasPend[obj+"|"+k]=(S[obj]&&S[obj][k])?1:0; }
 function concOk(cuentaId, n){ return !!(S.conc && S.conc[cuentaId+":"+n]); }
 function marcarMov(cuentaId, n){
   if(!S.conc) S.conc={};
   const k=cuentaId+":"+n;
   if(S.conc[k]) delete S.conc[k]; else S.conc[k]=1;
+  pendMarca("conc",k);
   save(); abrirExtracto(cuentaId, true);
 }
 function limpiarConc(cuentaId){
@@ -3379,6 +3383,11 @@ function fbAplicarCfg(json){
   Object.keys(c).forEach(k=>{ S[k]=c[k]; });
   S.cuentas.forEach(x=>{ x.saldo=saldosC[x.id]||0; });
   S.clientes.forEach(x=>{ x.saldos=saldosK[x.id]||{}; });
+  // no perder los chulitos que marcaste y todavía no subían a la nube
+  const pend=window.marcasPend||{};
+  Object.keys(pend).forEach(pk=>{ const i=pk.indexOf("|"), o=pk.slice(0,i), k=pk.slice(i+1);
+    if(!S[o]) S[o]={}; if(pend[pk]) S[o][k]=1; else delete S[o][k]; });
+  if(Object.keys(pend).length) setTimeout(()=>{ try{ autoSubir(); }catch(e){} },50);
 }
 function fbOpJson(o){ return JSON.stringify(o); }
 function jsonEstable(v){
@@ -3488,6 +3497,7 @@ async function fbSubir(){
       fbSyncedCfg=cfg;
       if(navigator.onLine) await p;
     }
+    window.marcasPend={};
     fbGuardarMeta();
     try{ localStorage.setItem(LSK_FB, JSON.stringify(S)); }catch(e){}
     pintarSync(navigator.onLine
