@@ -243,7 +243,7 @@ function cop(n){ return "$"+Math.round(n||0).toLocaleString("es-CO"); }
 function copK(n){ n=Math.round(n||0); const a=Math.abs(n); if(a>=1e6) return "$"+(n/1e6).toFixed(a>=1e7?0:1).replace(".",",")+"M"; if(a>=1e3) return "$"+Math.round(n/1e3)+"k"; return "$"+n; }
 function pct(x){ return (isFinite(x)?Math.round(x*100):0)+"%"; }
 function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-function fmtInput(el){ const raw=el.value; if(/,/.test(raw)) return; const n=parseNum(raw); el.value = n? Math.round(n).toLocaleString("es-CO") : ""; }
+function fmtInput(el){ const raw=el.value; if(/,/.test(raw)) return; const d=raw.replace(/\D/g,""); el.value = d ? Number(d).toLocaleString("es-CO") : ""; }
 function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("on"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("on"),2200); }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function tasaCOP(m){
