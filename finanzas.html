@@ -66,6 +66,45 @@ input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--
 .modal.on{display:flex}
 .modal .card{width:100%;max-width:720px;border-radius:18px 18px 0 0;margin:0;max-height:88vh;overflow:auto;padding-bottom:28px}
 .hidden{display:none}
+.hero{border-radius:22px;padding:18px 18px 16px;background:linear-gradient(135deg,#1DB954 0%,#0E8C6B 55%,#0B5D63 100%);color:#fff;box-shadow:0 10px 30px #0006;margin-bottom:14px}
+.hero .hola{font-size:14px;opacity:.9}
+.hero .lbl{font-size:12px;opacity:.85;margin-top:12px}
+.hero .big{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.hero .mini{display:flex;gap:8px;margin-top:14px}
+.hero .mini div{flex:1;background:#ffffff22;border-radius:12px;padding:8px 9px}
+.hero .mini small{display:block;font-size:10.5px;opacity:.85}
+.hero .mini b{font-size:14px}
+.acts{display:flex;justify-content:space-between;margin:4px 4px 16px}
+.acts button{background:none;border:0;color:var(--tx);font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+.acts button span{width:54px;height:54px;border-radius:18px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:23px;box-shadow:0 4px 14px #0004}
+.sec-t{display:flex;justify-content:space-between;align-items:center;margin:6px 4px 10px}
+.sec-t h2{font-size:16px;margin:0}
+.sec-t a{font-size:12.5px;color:var(--ok);text-decoration:none;cursor:pointer}
+.carr{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;margin:0 -12px 6px;padding-left:12px;scroll-snap-type:x mandatory}
+.carr::-webkit-scrollbar{display:none}
+.plast{min-width:235px;height:138px;border-radius:18px;padding:14px;color:#fff;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 22px #0005;cursor:pointer;position:relative;overflow:hidden}
+.plast:after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:#ffffff14}
+.plast .n{font-weight:700;font-size:14px}
+.plast .dv{font-size:11px;opacity:.85}
+.plast .v{font-size:20px;font-weight:800}
+.plast .pb{height:5px;background:#ffffff33;border-radius:4px;overflow:hidden}
+.plast .pb i{display:block;height:100%;background:#fff;border-radius:4px}
+.wal{display:flex;gap:10px;margin-bottom:14px}
+.wal>div{flex:1;background:var(--card);border-radius:18px;padding:14px}
+.wal small{color:var(--mut);font-size:12px;display:block}
+.wal b{font-size:19px;display:block;margin:3px 0}
+.prox{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.prox:last-child{border-bottom:0}
+.prox .dia{width:44px;height:48px;border-radius:12px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.prox .dia b{font-size:17px}.prox .dia small{font-size:10px;color:var(--mut);margin-top:2px}
+.dona{display:flex;gap:16px;align-items:center}
+.dona .c{width:118px;height:118px;border-radius:50%;flex:none;position:relative}
+.dona .c:after{content:"";position:absolute;inset:18px;border-radius:50%;background:var(--card)}
+.dona .c span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;font-size:11px;color:var(--mut)}
+.dona .c span b{font-size:15px;color:var(--tx)}
+.dona ul{list-style:none;margin:0;padding:0;flex:1;font-size:12.5px}
+.dona li{display:flex;justify-content:space-between;gap:6px;padding:3px 0}
+.dona li i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .cal .dh{text-align:center;font-size:11px;color:var(--mut);padding-bottom:2px}
 .cal .d{background:var(--card2);border-radius:10px;min-height:54px;padding:5px 3px;text-align:center;border:2px solid transparent;cursor:pointer}
@@ -95,14 +134,7 @@ input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--
 
 <main>
 <!-- INICIO -->
-<section id="v-inicio">
-  <div class="grid" id="kpis"></div>
-  <div class="card" style="margin-top:12px" id="semCard"><h3>Esta semana</h3><div id="semana"></div></div>
-  <div class="card"><h3>¿En qué se va el dinero?</h3><div id="porCat"></div></div>
-  <div class="card"><h3>Últimos 6 meses</h3><div class="cols" id="hist"></div>
-    <div class="mut" style="font-size:12px;margin-top:6px"><span class="ok">■</span> Ingresos &nbsp; <span class="bad">■</span> Gastos</div></div>
-  <div class="card" id="fijosCard"><h3>Pagos fijos del mes</h3><div id="fijosLista"></div></div>
-</section>
+<section id="v-inicio"><div id="home"></div></section>
 
 <!-- REGISTRAR -->
 <section id="v-reg" class="hidden">
@@ -437,26 +469,26 @@ function todos(){
 // Lo que sobró (o faltó) de los meses anteriores desde el inicio
 function arrastre(ym,T){
   const ini=(CFG.inicio||"").slice(0,7); if(!ini||ym<=ini) return 0;
-  let s=0, m=ini; while(m<ym){ const r=resumen(m,T); s+=r.ing-r.gas; m=ymAdd(m,1); } return s;
+  let s=0, m=ini; while(m<ym){ const r=resumen(m,T); s+=r.ing-r.caja; m=ymAdd(m,1); } return s;
 }
 function delMes(ym, lista){ return (lista||todos()).filter(m=>String(m.fecha).startsWith(ym)); }
 
 // Resumen numérico de un mes
 function resumen(ym, lista){
   const ms = delMes(ym, lista);
-  const r = {tc:0, manejo:0, pagoTC:0, ing:0, gas:0, porCat:{}, porTipo:{N:0,G:0,D:0,A:0}, intereses:0, capital:0, ingCambios:0, intNeg:0, hormiga:{n:0,v:0}, sinClas:0, comisiones:0, movs:ms};
+  const r = {caja:0, tc:0, manejo:0, pagoTC:0, ing:0, gas:0, porCat:{}, porTipo:{N:0,G:0,D:0,A:0}, intereses:0, capital:0, ingCambios:0, intNeg:0, hormiga:{n:0,v:0}, sinClas:0, comisiones:0, movs:ms};
   ms.forEach(m=>{
     if(m.tipo==="interesNeg"){ r.intNeg+=m.cop; return; }
     if(m.tipo==="ingreso"){ r.ing+=m.cop; if(m.cat===CAT_RETIRO) r.ingCambios+=m.cop; return; }
     if(m.tipo==="pagoTC"){   // la compra ya se contó como gasto: aquí solo cuentan intereses y cuota de manejo
       const i=+m.interes||0, h=+m.manejo||0;
-      r.pagoTC+=m.cop; r.intereses+=i; r.manejo+=h; r.gas+=i+h; r.porTipo.D+=i+h;
+      r.pagoTC+=m.cop; r.caja+=m.cop; r.intereses+=i; r.manejo+=h; r.gas+=i+h; r.porTipo.D+=i+h;
       if(i) r.porCat["Intereses de deudas"]=(r.porCat["Intereses de deudas"]||0)+i;
       if(h) r.porCat["Cuota de manejo"]=(r.porCat["Cuota de manejo"]||0)+h;
       return;
     }
     r.gas+=m.cop;
-    if(m.tarjetaId) r.tc+=m.cop;
+    if(m.tarjetaId) r.tc+=m.cop; else r.caja+=m.cop;
     if(m.cat===CAT_CUOTA){
       const i=+m.interes||0, c=m.cop-i;
       r.intereses+=i; r.capital+=c; r.porTipo.D+=m.cop;
@@ -513,39 +545,61 @@ function cuotasTotal(){ return CFG.deudas.filter(d=>!esTC(d)||(+d.saldo||0)>0).r
 function cupoTotal(){ return tarjetas().reduce((a,d)=>a+(+d.cupo||0),0); }
 function usadoTC(){ return tarjetas().reduce((a,d)=>a+(+d.saldo||0),0); }
 
+const BANCO_COL=[[/bancolombia/i,"linear-gradient(135deg,#FDDA24,#F2A900)","#2C2A29"],[/av ?villas/i,"linear-gradient(135deg,#E3262E,#9E1B21)"],[/^nu/i,"linear-gradient(135deg,#9B4DFF,#5B1BB5)"],[/falabella|cmr/i,"linear-gradient(135deg,#7BC043,#3E8E2F)"],[/diners|davivienda/i,"linear-gradient(135deg,#3A3F47,#111418)"],[/ol[ií]mpica|serfinanza/i,"linear-gradient(135deg,#C9A44C,#8A6A22)"],[/[ée]xito|tuya/i,"linear-gradient(135deg,#FFE15A,#C8A200)","#2C2A29"]];
+function colBanco(n){ const x=BANCO_COL.find(b=>b[0].test(n)); return x?{bg:x[1],tx:x[2]||"#fff"}:{bg:"linear-gradient(135deg,#455A64,#263238)",tx:"#fff"}; }
+const PALETA=["#3DDC84","#4FC3F7","#FFB74D","#B388FF","#FF6B6B","#F06292","#4DD0E1","#AED581","#90A4AE"];
 function renderInicio(){
-  const T=todos(), r=resumen(MES,T), neto=r.ing-r.gas, arr=arrastre(MES,T), saldo=arr+neto;
-  $("kpis").innerHTML = `
-    <div class="kpi"><small>Viene del mes pasado</small><b class="${arr>=0?'':'bad'}">${cop(arr)}</b></div>
-    <div class="kpi"><small>Saldo acumulado</small><b class="${saldo>=0?'ok':'bad'}">${cop(saldo)}</b><small>lo de antes + este mes</small></div>
-    <div class="kpi"><small>Ingresos del mes</small><b class="ok">${cop(r.ing)}</b></div>
-    <div class="kpi"><small>Gastos del mes</small><b class="bad">${cop(r.gas)}</b></div>
-    <div class="kpi"><small>Me quedó este mes</small><b class="${neto>=0?'ok':'bad'}">${cop(neto)}</b><small>${r.ing?pct(neto/r.ing)+" de lo que entró":""}</small></div>
-    <div class="kpi"><small>Deuda total</small><b class="warn">${cop(deudaTotal())}</b><small>Intereses del mes: ${cop(r.intereses)}</small></div>`;
-  const cats=Object.entries(r.porCat).sort((a,b)=>b[1]-a[1]);
-  const max=cats.length?cats[0][1]:1;
-  $("porCat").innerHTML = cats.length ? cats.map(([c,v])=>{
-    const col = c==="Intereses de deudas"?"var(--bad)":c==="Abono a capital"?"var(--acc)":tipoCat(c)==="N"?"var(--ok)":tipoCat(c)==="A"?"var(--acc)":"var(--warn)";
-    return `<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(c)}</span><b>${cop(v)} <span class="mut" style="font-weight:400;font-size:12px">${pct(v/r.gas)}</span></b></div><div class="bar"><i style="width:${v/max*100}%;background:${col}"></i></div></div>`;
-  }).join("") + `<div class="mut" style="font-size:12px"><span class="ok">■</span> necesidad <span class="warn">■</span> gusto/variable <span class="bad">■</span> intereses <span class="acc">■</span> ahorro/capital</div>`
-  : `<div class="mut">Aún no hay gastos este mes. Toca ➕ para registrar.</div>`;
-  // historial
-  const meses=[...Array(6)].map((_,i)=>ymAdd(MES,i-5)).filter(m=>!CFG.inicio||m>=CFG.inicio.slice(0,7)); const rs=meses.map(m=>resumen(m,T));
-  const mx=Math.max(1,...rs.map(x=>Math.max(x.ing,x.gas)));
-  $("hist").innerHTML = rs.map((x,i)=>`<div><div class="pair"><i style="height:${x.ing/mx*100}%;background:var(--ok)"></i><i style="height:${x.gas/mx*100}%;background:var(--bad)"></i></div><small>${MESES[+meses[i].split("-")[1]-1]}</small></div>`).join("");
-  renderFijos(); renderSemana(T);
-}
-function renderSemana(T){
+  const T=todos(), r=resumen(MES,T), neto=r.ing-r.caja, arr=arrastre(MES,T), saldo=arr+neto;
+  const hora=new Date().getHours(), saludo=hora<12?"Buenos días":hora<19?"Buenas tardes":"Buenas noches";
+  const b=CFG.bolsillos[0], sb=saldoBolsillo(b,T);
+  // semana
   const l=lunes(hoy()), dom=(()=>{const d=new Date(l+"T12:00:00");d.setDate(d.getDate()+6);return d.toISOString().slice(0,10);})();
   const sem=T.filter(m=>m.fecha>=l&&m.fecha<=dom);
   const sacado=sem.filter(m=>m.tipo==="ingreso"&&m.bolsillo).reduce((a,m)=>a+m.cop,0);
-  const gastado=sem.filter(m=>m.tipo==="gasto"||m.tipo==="pagoTC").reduce((a,m)=>a+(m.tipo==="pagoTC"?(+m.interes||0)+(+m.manejo||0):m.cop),0);
-  const meta=+CFG.semanal||0, p=meta?sacado/meta:0;
-  let h=`<div class="grid"><div class="kpi"><small>Saqué de Cambios para mí</small><b class="${meta&&sacado>meta?'bad':''}">${cop(sacado)}</b>${meta?`<small>de ${cop(meta)} (${pct(p)})</small>`:`<small><a href="#" onclick="editSemanal();return false" class="acc">Ponte un monto semanal</a></small>`}</div>
-    <div class="kpi"><small>Gasté esta semana</small><b>${cop(gastado)}</b></div></div>`;
-  if(meta) h+=`<div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,p*100)}%;background:${p>1?'var(--bad)':p>0.85?'var(--warn)':'var(--ok)'}"></i></div>`;
-  h+=CFG.bolsillos.map(b=>{ const s=saldoBolsillo(b,T); return `<div class="row"><div class="l"><div>👛 ${esc(b.nombre)}</div><small>${s==null?"Dime cuánto tienes para empezar a llevarlo":"Según lo registrado"}</small></div><div class="m">${s==null?"—":cop(s)}</div><button class="btn sm" onclick="cuadrarBolsillo('${b.id}')">${s==null?"Empezar":"Cuadrar"}</button></div>`; }).join("");
-  $("semana").innerHTML=h;
+  const gastSem=sem.filter(m=>m.tipo==="gasto").reduce((a,m)=>a+m.cop,0);
+  // próximos pagos
+  let prox=[]; try{ const P=pagosDelMes(), hd=MES===ymNow()?new Date().getDate():1; prox=P.filter(p=>p.dia>=hd&&p.estado!=="full").slice(0,4); }catch(e){}
+  // categorías
+  const cats=Object.entries(r.porCat).filter(([c])=>c!=="Abono a capital").sort((a,b)=>b[1]-a[1]);
+  const top=cats.slice(0,5), resto=cats.slice(5).reduce((a,c)=>a+c[1],0); if(resto) top.push(["Otros",resto]);
+  const totC=top.reduce((a,c)=>a+c[1],0)||1; let acc=0;
+  const grad=top.map(([c,v],i)=>{ const a0=acc/totC*360; acc+=v; return `${PALETA[i%PALETA.length]} ${a0}deg ${acc/totC*360}deg`; }).join(",");
+  const tcs=tarjetas();
+  $("home").innerHTML=`
+  <div class="hero">
+    <div class="hola">${saludo}, Yhosue 👋</div>
+    <div class="lbl">Me queda este mes${arr?" (con lo que venía)":""}</div>
+    <div class="big">${cop(saldo)}</div>
+    <div class="mini">
+      <div><small>↑ Entró</small><b>${copK(r.ing)}</b></div>
+      <div><small>↓ Salió</small><b>${copK(r.caja)}</b></div>
+      <div><small>💳 Con tarjeta</small><b>${copK(r.tc)}</b></div>
+    </div>
+  </div>
+  <div class="acts">
+    <button onclick="go('reg');setTipo('gasto')"><span>➖</span>Gasto</button>
+    <button onclick="go('reg');setTipo('ingreso')"><span>➕</span>Ingreso</button>
+    <button onclick="go('cal')"><span>📅</span>Pagos</button>
+    <button onclick="cuadrarBolsillo('b1')"><span>👛</span>Cuadrar</button>
+  </div>
+  <div class="wal">
+    <div onclick="cuadrarBolsillo('b1')"><small>👛 Mi bolsillo</small><b>${sb==null?"—":cop(sb)}</b><small>${sb==null?"Toca para empezar":"efectivo según lo registrado"}</small></div>
+    <div onclick="editSemanal()"><small>📆 Esta semana</small><b>${copK(gastSem)}</b><small>gastado · saqué ${copK(sacado)}${CFG.semanal?" de "+copK(CFG.semanal):""}</small></div>
+  </div>
+  ${tcs.length?`<div class="sec-t"><h2>Mis tarjetas</h2><a onclick="go('deudas')">Ver todas</a></div>
+  <div class="carr">${tcs.map(d=>{ const c=colBanco(d.nombre), u=(+d.cupo)?(+d.saldo||0)/d.cupo:0; return `<div class="plast" style="background:${c.bg};color:${c.tx}" onclick="go('deudas')">
+    <div style="display:flex;justify-content:space-between"><span class="n">${esc(d.nombre)}</span><span class="dv">día ${d.dia||"-"}</span></div>
+    <div><div class="dv">Debes</div><div class="v">${cop(d.saldo)}</div></div>
+    <div><div class="pb"><i style="width:${Math.min(100,u*100)}%;background:${c.tx}"></i></div><div class="dv" style="margin-top:5px">Disponible ${copK((+d.cupo||0)-(+d.saldo||0))} · ${pct(u)}</div></div></div>`; }).join("")}</div>`:""}
+  <div class="card"><div class="sec-t" style="margin:0 0 4px"><h2>Próximos pagos</h2><a onclick="go('cal')">Calendario</a></div>
+    ${prox.length?prox.map(p=>`<div class="prox"><div class="dia"><b>${p.dia}</b><small>${MESES[+MES.slice(5)-1]}</small></div>
+      <div style="flex:1;min-width:0"><div>${{tc:"💳",cr:"🏦",fx:"🧾"}[p.k]} ${esc(p.nombre)}</div><small class="mut">${p.k==="tc"?(p.estado==="min"?"✓ mínimo pagado":"mínimo "+copK(p.min)):"cuota"}</small></div>
+      <div style="text-align:right"><b class="${p.k==="tc"?"ok":""}">${copK(faltaTot(p))}</b>${p.k==="tc"?`<br><small class="mut">total</small>`:""}</div></div>`).join(""):`<div class="mut" style="padding:8px 0">Nada pendiente 🎉</div>`}
+  </div>
+  <div class="card"><div class="sec-t" style="margin:0 0 10px"><h2>¿En qué se va?</h2><a onclick="go('asesor')">Asesor</a></div>
+    ${cats.length?`<div class="dona"><div class="c" style="background:conic-gradient(${grad})"><span>Gastos<b>${copK(r.gas)}</b></span></div>
+    <ul>${top.map(([c,v],i)=>`<li><span><i style="background:${PALETA[i%PALETA.length]}"></i>${esc(c.split(" / ")[0].split(" (")[0])}</span><b>${copK(v)}</b></li>`).join("")}</ul></div>`:`<div class="mut">Aún no hay gastos este mes.</div>`}
+  </div>`;
 }
 function editSemanal(){ modal(`<h3>Monto semanal para mí</h3><p class="mut" style="font-size:13px;margin:0">Lo que te quieres sacar de Cambios cada semana para tus gastos personales.</p>
   <label>Monto COP</label><input id="smM" inputmode="decimal" value="${CFG.semanal?Math.round(CFG.semanal).toLocaleString("es-CO"):""}" oninput="fmtInput(this)">
@@ -881,11 +935,11 @@ function diagnostico(){
   if(!r.movs.length){ add("📝","Todavía no hay movimientos en "+ymTxt(MES),"Registra tus gastos del día a día y los retiros en Cambios para ver el análisis.",0); return {tips,r}; }
 
   // ahorro
-  const tasaAh = r.ing? (r.ing-r.gas)/r.ing : 0;
+  const tasaAh = r.ing? (r.ing-r.caja)/r.ing : 0;
   if(r.ing===0) add("⚠️","Este mes no hay ingresos registrados","Si sacaste plata de Cambios, regístrala allá como Retiro personal y entra sola.",2);
-  else if(tasaAh<0) add("🚨","Gastaste "+cop(r.gas-r.ing)+" más de lo que entró","Estás gastando más de lo que te pagas. O subes el retiro de forma consciente o recortas variables.",3);
+  else if(tasaAh<0) add("🚨","Gastaste "+cop(r.caja-r.ing)+" más de lo que entró","Estás gastando más de lo que te pagas. O subes el retiro de forma consciente o recortas variables.",3);
   else if(tasaAh<0.10) add("⚠️","Solo te quedó el "+pct(tasaAh)+" de lo que entró","Lo sano es guardar mínimo el 10–20% cada mes.",2);
-  else add("✅","Te quedó el "+pct(tasaAh)+" de lo que entró ("+cop(r.ing-r.gas)+")",tasaAh>=0.2?"Excelente, por encima del 20% recomendado.":"Vas bien; la meta es 20%.",1);
+  else add("✅","Te quedó el "+pct(tasaAh)+" de lo que entró ("+cop(r.ing-r.caja)+")",tasaAh>=0.2?"Excelente, por encima del 20% recomendado.":"Vas bien; la meta es 20%.",1);
 
   // intereses
   const intMesDeudas=CFG.deudas.reduce((a,d)=>a+infoDeuda(d).interesMes,0);
@@ -961,7 +1015,7 @@ function copiarResumen(){
   const ds=CFG.deudas.map(d=>{ const i=infoDeuda(d); if(esTC(d)) return `- 💳 ${d.nombre}: usado ${cop(d.saldo)} de cupo ${cop(d.cupo)}, tasa ${d.tasa||0}% ${d.tasaTipo==="ea"?"EA":"mensual"}, manejo ${cop(d.manejo)}/mes`; return `- ${d.nombre}: saldo ${cop(d.saldo)}, cuota ${cop(d.cuota)}, tasa ${d.tasa||0}% ${d.tasaTipo==="ea"?"EA":"mensual"}, interés≈${cop(i.interesMes)}/mes, termina en ${mesesTxt(i.base.meses)}`; }).join("\n");
   const txt=`Resumen financiero ${ymTxt(MES)}
 Ingresos: ${cop(r.ing)} (de Cambios YH: ${cop(r.ingCambios)})
-Gastos: ${cop(r.gas)}  ·  Me quedó: ${cop(r.ing-r.gas)}  ·  Venía de antes: ${cop(arrastre(MES,todos()))}
+Gastos totales: ${cop(r.gas)}  ·  Gasté en plata: ${cop(r.caja)}  ·  Me quedó: ${cop(r.ing-r.caja)}  ·  Venía de antes: ${cop(arrastre(MES,todos()))}
 Promedio 4 meses → ingreso ${cop(ingProm)}, gasto ${cop(gasProm)}
 Intereses pagados: ${cop(r.intereses)}  ·  Intereses del negocio: ${cop(r.intNeg)}
 Compras con tarjeta: ${cop(r.tc)} · pagado a tarjetas: ${cop(r.pagoTC)} · manejo: ${cop(r.manejo)}
