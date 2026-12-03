@@ -17,7 +17,7 @@ header h1{font-size:17px;margin:0;flex:1}
 .mes span{min-width:92px;text-align:center;font-weight:600;font-size:14px}
 main{padding:12px 12px 90px;max-width:720px;margin:0 auto}
 nav{position:fixed;bottom:0;left:0;right:0;background:#121A16;border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 0 8px;font-size:11px}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 0 8px;font-size:10.5px}
 nav button b{display:block;font-size:19px;margin-bottom:1px}
 nav button.on{color:var(--ok)}
 .card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px}
@@ -66,6 +66,24 @@ input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--
 .modal.on{display:flex}
 .modal .card{width:100%;max-width:720px;border-radius:18px 18px 0 0;margin:0;max-height:88vh;overflow:auto;padding-bottom:28px}
 .hidden{display:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .dh{text-align:center;font-size:11px;color:var(--mut);padding-bottom:2px}
+.cal .d{background:var(--card2);border-radius:10px;min-height:54px;padding:5px 3px;text-align:center;border:2px solid transparent;cursor:pointer}
+.cal .d b{display:block;font-size:13px}
+.cal .d small{display:block;font-size:10.5px;margin-top:3px;font-weight:600}
+.cal .d.vacio{background:none;cursor:default}
+.cal .d.hoy{border-color:var(--ok)}
+.cal .d.sel{border-color:#fff}
+.cal .d.v{background:#173A26}.cal .d.v small{color:var(--ok)}
+.cal .d.a{background:#3A3317}.cal .d.a small{color:var(--warn)}
+.cal .d.r{background:#3D1E1E}.cal .d.r small{color:var(--bad)}
+.cal .d.ok{background:#1E2622;opacity:.75}.cal .d.ok small{color:var(--mut)}
+.pago{background:var(--card2);border-radius:12px;padding:12px;margin-bottom:10px;border-left:4px solid var(--line)}
+.pago.tc{border-left-color:#B388FF}.pago.cr{border-left-color:var(--acc)}.pago.fx{border-left-color:#FFB74D}
+.pago .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meta{background:#173A26;border:1px solid #2E6B47;border-radius:10px;padding:9px 10px;margin-top:9px}
+.meta b{color:var(--ok);font-size:17px}
+.btn.min{background:var(--card);color:var(--tx);border:1px solid var(--line)}
 .two{display:flex;gap:8px}.two>*{flex:1}
 </style>
 </head>
@@ -108,6 +126,15 @@ input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--
 <section id="v-movs" class="hidden">
   <div class="chips" id="fMovs" style="margin-bottom:10px"></div>
   <div class="card" id="listaMovs"></div>
+</section>
+
+<!-- CALENDARIO -->
+<section id="v-cal" class="hidden">
+  <div class="card" id="calResumen"></div>
+  <div class="card"><div class="cal" id="calGrid"></div>
+    <div class="mut" style="font-size:11px;margin-top:8px">🟢 poquito &nbsp; 🟡 mediano &nbsp; 🔴 día pesado &nbsp; ✓ pagado</div></div>
+  <div id="calDia"></div>
+  <div class="card"><h3>Por semana</h3><div id="calSemanas"></div></div>
 </section>
 
 <!-- DEUDAS -->
@@ -155,6 +182,7 @@ input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--
 <nav>
   <button data-v="inicio" class="on" onclick="go('inicio')"><b>🏠</b>Inicio</button>
   <button data-v="reg" onclick="go('reg')"><b>➕</b>Registrar</button>
+  <button data-v="cal" onclick="go('cal')"><b>📅</b>Pagos</button>
   <button data-v="movs" onclick="go('movs')"><b>📄</b>Movs</button>
   <button data-v="deudas" onclick="go('deudas')"><b>💳</b>Deudas</button>
   <button data-v="asesor" onclick="go('asesor')"><b>🧠</b>Asesor</button>
@@ -216,7 +244,7 @@ function freshCfg(){
     ],
     fijos: [{id:"f1",nombre:"Administración Terranova",monto:165000,cat:"Vivienda / Administración",dia:10}],
     bolsillos: [{id:"b1",nombre:"Efectivo bolsillo",base:null,baseTs:0,baseFecha:""}],
-    semanal: 0, ruta: {},
+    semanal: 0, ruta: {}, inicio: "2026-12-01",
     presu: {}, clasif: {}, tasas: {USD:0, BS:0}, ahorro: 0, hormiga: 30000, seq: 10
   };
 }
@@ -250,7 +278,7 @@ function tasaCOP(m){
   if(m==="COP") return 1;
   const man = CFG.tasas && CFG.tasas[m]; if(man>0) return man;
   const r = CX.tasasRef||{};
-  if(m==="USD"){ const t=r.USDT||r.USD||r.USDD||r.ZELLE; return t>0?t:0; }
+  if(m==="USD"||m==="USDD"||m==="USDT"||m==="ZELLE"){ const t=r[m]||r.USD||r.USDT||r.ZELLE; return t>0?t:0; }
   if(m==="BS"){ const t=r.BS; if(!(t>0)) return 0; return t>1 ? 1/t : t; }   // en Cambios BS puede estar como Bs por COP
   const t=r[m]; return t>0?t:0;
 }
@@ -259,7 +287,7 @@ const esTC = d => d && d.tipo==="tarjeta";
 function migrarCfg(){
   (CFG.deudas||[]).forEach(d=>{ if(!d.tipo) d.tipo="credito"; });
   if(!CFG.bolsillos||!CFG.bolsillos.length) CFG.bolsillos=[{id:"b1",nombre:"Efectivo bolsillo",base:null,baseTs:0,baseFecha:""}];
-  if(!CFG.ruta) CFG.ruta={}; if(CFG.semanal==null) CFG.semanal=0;
+  if(!CFG.ruta) CFG.ruta={}; if(CFG.semanal==null) CFG.semanal=0; if(!CFG.inicio) CFG.inicio="2026-12-01";
   if(!CFG.cats.gasto.some(c=>c.n==="Gastos sin registrar")) CFG.cats.gasto.splice(CFG.cats.gasto.length-1,0,{n:"Gastos sin registrar",t:"G"});
 }
 const bolNombre = id => (CFG.bolsillos.find(b=>b.id===id)||{}).nombre||"Bolsillo";
@@ -366,7 +394,7 @@ function procesarOpCambios(doc, borrado){
   const esInteres = (o.tipo==="salida"||o.destGasto) && o.cat==="Intereses de crédito";
   if(o.anulada || !(esMia||esInteres)){ delete CX.ops[n]; return; }
   const cuentaId = (o.movs&&o.movs[0]&&o.movs[0].cuentaId) || o.desde || "";
-  CX.ops[n] = {n:o.n, fecha:String(o.fecha||"").slice(0,10), cat:o.cat, moneda:o.moneda||"COP", monto:+o.monto||0, nota:o.nota||"", cuenta:cuentaId};
+  CX.ops[n] = {n:o.n, mod:(d._mod&&d._mod.toMillis)?d._mod.toMillis():0, fecha:String(o.fecha||"").slice(0,10), cat:o.cat, moneda:o.moneda||"COP", monto:+o.monto||0, nota:o.nota||"", cuenta:cuentaId};
 }
 function guardarCfg(){
   saveLocal();
@@ -396,14 +424,20 @@ function todos(){
     }
     const ruta=rutaCx(o);
     if(ruta.startsWith("b:")){
-      out.push({id:"cxI"+o.n,fecha:o.fecha,tipo:"ingreso",cop:v,cat:CAT_RETIRO,bolsillo:ruta.slice(2),nota:"→ "+bolNombre(ruta.slice(2))+(o.nota?" · "+o.nota:""),src:"cambios",n:o.n,cta,sinTasa:!t});
+      out.push({id:"cxI"+o.n,ts:o.mod||0,fecha:o.fecha,tipo:"ingreso",cop:v,cat:CAT_RETIRO,bolsillo:ruta.slice(2),nota:"→ "+bolNombre(ruta.slice(2))+(o.nota?" · "+o.nota:""),src:"cambios",n:o.n,cta,sinTasa:!t});
     } else {
       // gasto pagado directo por el negocio: entra y sale (el ingreso no se lista, solo cuenta en totales)
       out.push({id:"cxI"+o.n,fecha:o.fecha,tipo:"ingreso",cop:v,cat:CAT_RETIRO,oculto:true,src:"cambios",n:o.n,cta,nota:o.nota});
       out.push({id:"cxG"+o.n,fecha:o.fecha,tipo:"gasto",cop:v,cat:CFG.clasif[o.n]||"Sin clasificar",nota:o.nota||"Gasto personal (Cambios)",src:"cambios",n:o.n,cta,pagadoNeg:true,sinTasa:!t});
     }
   });
-  return out.sort((a,b)=> a.fecha<b.fecha?1:a.fecha>b.fecha?-1:0);
+  const ini=CFG.inicio||"";
+  return out.filter(m=>!ini||m.fecha>=ini).sort((a,b)=> a.fecha<b.fecha?1:a.fecha>b.fecha?-1:0);
+}
+// Lo que sobró (o faltó) de los meses anteriores desde el inicio
+function arrastre(ym,T){
+  const ini=(CFG.inicio||"").slice(0,7); if(!ini||ym<=ini) return 0;
+  let s=0, m=ini; while(m<ym){ const r=resumen(m,T); s+=r.ing-r.gas; m=ymAdd(m,1); } return s;
 }
 function delMes(ym, lista){ return (lista||todos()).filter(m=>String(m.fecha).startsWith(ym)); }
 
@@ -463,13 +497,14 @@ function mesesTxt(m){ if(!isFinite(m)) return "nunca (la cuota no cubre los inte
 /* ================= RENDER ================= */
 function go(v){ VISTA=v; document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden")); $("v-"+v).classList.remove("hidden");
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); renderAll(); window.scrollTo(0,0); }
-function moverMes(k){ MES=ymAdd(MES,k); renderAll(); }
+function moverMes(k){ const n=ymAdd(MES,k); if(CFG.inicio && n<CFG.inicio.slice(0,7)) return toast("Empezamos en "+ymTxt(CFG.inicio.slice(0,7))); MES=n; renderAll(); }
 function renderAll(){
   $("mesTxt").textContent=ymTxt(MES);
   if(VISTA==="inicio") renderInicio();
   if(VISTA==="reg") renderReg();
   if(VISTA==="movs") renderMovs();
   if(VISTA==="deudas") renderDeudas();
+  if(VISTA==="cal") renderCal();
   if(VISTA==="asesor") renderAsesor();
   if(VISTA==="ajustes") renderAjustes();
 }
@@ -479,11 +514,13 @@ function cupoTotal(){ return tarjetas().reduce((a,d)=>a+(+d.cupo||0),0); }
 function usadoTC(){ return tarjetas().reduce((a,d)=>a+(+d.saldo||0),0); }
 
 function renderInicio(){
-  const T=todos(), r=resumen(MES,T), neto=r.ing-r.gas;
+  const T=todos(), r=resumen(MES,T), neto=r.ing-r.gas, arr=arrastre(MES,T), saldo=arr+neto;
   $("kpis").innerHTML = `
-    <div class="kpi"><small>Ingresos</small><b class="ok">${cop(r.ing)}</b></div>
-    <div class="kpi"><small>Gastos</small><b class="bad">${cop(r.gas)}</b></div>
-    <div class="kpi"><small>Me quedó</small><b class="${neto>=0?'ok':'bad'}">${cop(neto)}</b><small>${r.ing?pct(neto/r.ing)+" de lo que entró":""}</small></div>
+    <div class="kpi"><small>Viene del mes pasado</small><b class="${arr>=0?'':'bad'}">${cop(arr)}</b></div>
+    <div class="kpi"><small>Saldo acumulado</small><b class="${saldo>=0?'ok':'bad'}">${cop(saldo)}</b><small>lo de antes + este mes</small></div>
+    <div class="kpi"><small>Ingresos del mes</small><b class="ok">${cop(r.ing)}</b></div>
+    <div class="kpi"><small>Gastos del mes</small><b class="bad">${cop(r.gas)}</b></div>
+    <div class="kpi"><small>Me quedó este mes</small><b class="${neto>=0?'ok':'bad'}">${cop(neto)}</b><small>${r.ing?pct(neto/r.ing)+" de lo que entró":""}</small></div>
     <div class="kpi"><small>Deuda total</small><b class="warn">${cop(deudaTotal())}</b><small>Intereses del mes: ${cop(r.intereses)}</small></div>`;
   const cats=Object.entries(r.porCat).sort((a,b)=>b[1]-a[1]);
   const max=cats.length?cats[0][1]:1;
@@ -493,7 +530,7 @@ function renderInicio(){
   }).join("") + `<div class="mut" style="font-size:12px"><span class="ok">■</span> necesidad <span class="warn">■</span> gusto/variable <span class="bad">■</span> intereses <span class="acc">■</span> ahorro/capital</div>`
   : `<div class="mut">Aún no hay gastos este mes. Toca ➕ para registrar.</div>`;
   // historial
-  const meses=[...Array(6)].map((_,i)=>ymAdd(MES,i-5)); const rs=meses.map(m=>resumen(m,T));
+  const meses=[...Array(6)].map((_,i)=>ymAdd(MES,i-5)).filter(m=>!CFG.inicio||m>=CFG.inicio.slice(0,7)); const rs=meses.map(m=>resumen(m,T));
   const mx=Math.max(1,...rs.map(x=>Math.max(x.ing,x.gas)));
   $("hist").innerHTML = rs.map((x,i)=>`<div><div class="pair"><i style="height:${x.ing/mx*100}%;background:var(--ok)"></i><i style="height:${x.gas/mx*100}%;background:var(--bad)"></i></div><small>${MESES[+meses[i].split("-")[1]-1]}</small></div>`).join("");
   renderFijos(); renderSemana(T);
@@ -730,14 +767,14 @@ function guardarDeuda(id){
   if(id) Object.assign(CFG.deudas.find(x=>x.id===id),o); else CFG.deudas.push(Object.assign({id:"d"+(++CFG.seq)},o));
   guardarCfg(); cerrarModal(); renderAll();
 }
-function pagarDeuda(id){
+function pagarDeuda(id, montoPref){
   const d=CFG.deudas.find(x=>x.id===id); if(!d) return;
   const intSug=Math.round((+d.saldo||0)*tasaMensual(d));
   const tc=esTC(d);
   modal(`<h3>Pagar ${esc(d.nombre)}</h3>
     ${tc?`<div class="mut" style="font-size:13px">Debes ${cop(d.saldo)}. Si pagas el total antes de la fecha de pago, no te cobran intereses.</div>
       <div class="chips" style="margin-top:8px"><button onclick="$('pM').value='${Math.round(+d.saldo||0).toLocaleString("es-CO")}';$('pI').value='0'">Pago total</button><button onclick="$('pM').value='${Math.round(+d.cuota||0).toLocaleString("es-CO")}'">Pago mínimo</button></div>`:""}
-    <label>Monto pagado</label><input id="pM" inputmode="decimal" value="${Math.round((tc?(+d.saldo||0):d.cuota)||0).toLocaleString("es-CO")}" oninput="fmtInput(this)">
+    <label>Monto pagado</label><input id="pM" inputmode="decimal" value="${Math.round(montoPref!=null?montoPref:((tc?(+d.saldo||0):d.cuota)||0)).toLocaleString("es-CO")}" oninput="fmtInput(this)">
     <label>De eso, ¿cuánto fue interés? (míralo en el extracto)</label><input id="pI" inputmode="decimal" value="${intSug?intSug.toLocaleString("es-CO"):"0"}" oninput="fmtInput(this)">
     <div class="mut" style="font-size:12px;margin-top:4px">Calculado con tu tasa: ${cop(intSug)}. El resto baja el saldo.</div>
     ${tc?`<label>Cuota de manejo cobrada</label><input id="pH" inputmode="decimal" value="${Math.round(+d.manejo||0).toLocaleString("es-CO")}" oninput="fmtInput(this)">`:""}
@@ -752,6 +789,86 @@ function confirmarPago(id){
   if(+d.saldo) d.saldo=Math.max(0,(+d.saldo)-(monto-int-man));
   MOVS.push(m); guardarMovFB(m); guardarCfg(); cerrarModal(); renderAll();
   toast("✅ Pago registrado · interés "+cop(int));
+}
+
+/* ---- Calendario de pagos ---- */
+let CAL_SEL=null;
+function pagadoMes(d){ return MOVS.filter(m=>m.deudaId===d.id && m.fecha.startsWith(MES)).reduce((a,m)=>a+m.cop,0); }
+function pagosDelMes(){
+  const [y,mm]=MES.split("-").map(Number), ult=new Date(y,mm,0).getDate(), out=[];
+  const dia=x=>Math.min(Math.max(+x||1,1),ult);
+  CFG.deudas.forEach(d=>{
+    const pag=pagadoMes(d);
+    if(esTC(d)){
+      const total=(+d.saldo||0), min=Math.min(+d.cuota||0,total+pag);
+      if(total<=0 && !pag) return;
+      const r=tasaMensual(d), ahorro=Math.max(0,(total-Math.max(0,min-pag))*r);
+      out.push({k:"tc",id:d.id,nombre:d.nombre,dia:dia(d.dia),min,total,pag,ahorro,
+        estado: total<=1 ? "full" : pag>=min&&min>0 ? "min" : "pend"});
+    } else {
+      const c=+d.cuota||0; if(!c) return;
+      out.push({k:"cr",id:d.id,nombre:d.nombre,dia:dia(d.dia),min:c,total:c,pag,ahorro:0,estado: pag>=c-1?"full":"pend"});
+    }
+  });
+  CFG.fijos.forEach(f=>{ const p=MOVS.some(m=>m.fijoId===f.id&&m.fecha.startsWith(MES));
+    out.push({k:"fx",id:f.id,nombre:f.nombre,dia:dia(f.dia),min:+f.monto||0,total:+f.monto||0,pag:p?+f.monto:0,ahorro:0,estado:p?"full":"pend"}); });
+  return out.sort((a,b)=>a.dia-b.dia);
+}
+// lo que falta pagar de cada cosa (mínimo y total)
+const faltaMin = p => p.estado==="full"||p.estado==="min" ? 0 : Math.max(0,p.min-p.pag);
+const faltaTot = p => p.estado==="full" ? 0 : (p.k==="tc" ? p.total : Math.max(0,p.total-p.pag));
+function renderCal(){
+  const P=pagosDelMes(), [y,mm]=MES.split("-").map(Number), ult=new Date(y,mm,0).getDate();
+  const totMes=P.reduce((a,p)=>a+p.pag+faltaTot(p),0), pagado=P.reduce((a,p)=>a+p.pag,0);
+  const fMin=P.reduce((a,p)=>a+faltaMin(p),0), fTot=P.reduce((a,p)=>a+faltaTot(p),0), ahorro=P.reduce((a,p)=>a+(p.estado==="full"?0:p.ahorro),0);
+  const pr=totMes?pagado/totMes:0;
+  $("calResumen").innerHTML=`<h3>Pagos de ${ymTxt(MES)}</h3>
+    <div class="grid"><div class="kpi"><small>Mínimo que falta</small><b>${copK(fMin)}</b></div>
+    <div class="kpi" style="background:#173A26;border:1px solid #2E6B47"><small>🎯 Para dejar todo en cero</small><b class="ok">${copK(fTot)}</b>${ahorro>1000?`<small class="ok">te ahorras ≈ ${copK(ahorro)} de intereses</small>`:""}</div></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:10px" class="mut"><span>Llevas pagado ${copK(pagado)}</span><span>${pct(pr)}</span></div>
+    <div class="bar"><i style="width:${pr*100}%"></i></div>`;
+  // grilla
+  const off=(new Date(y,mm-1,1).getDay()+6)%7, hoyD=MES===ymNow()?new Date().getDate():-1;
+  let h=["L","M","M","J","V","S","D"].map(x=>`<div class="dh">${x}</div>`).join("");
+  for(let i=0;i<off;i++) h+=`<div class="d vacio"></div>`;
+  for(let d=1;d<=ult;d++){
+    const ps=P.filter(p=>p.dia===d), falta=ps.reduce((a,p)=>a+faltaTot(p),0), fmin=ps.reduce((a,p)=>a+faltaMin(p),0);
+    let cls="", txt="";
+    if(ps.length){
+      if(falta<=0){ cls="ok"; txt="✓"; }
+      else if(!fmin){ cls="v"; txt="✓min"; }
+      else { cls= fmin>=2000000?"r": fmin>=500000?"a":"v"; txt=copK(falta); }
+    }
+    h+=`<div class="d ${cls} ${d===hoyD?'hoy':''} ${d===CAL_SEL?'sel':''}" onclick="CAL_SEL=${d};renderCal()"><b>${d}</b>${txt?`<small>${txt}</small>`:""}</div>`;
+  }
+  $("calGrid").innerHTML=h;
+  // detalle del día (o próximos pagos)
+  let lista, titulo;
+  if(CAL_SEL){ lista=P.filter(p=>p.dia===CAL_SEL); titulo=`${CAL_SEL} de ${ymTxt(MES).split(" ")[0]}`; }
+  else { const desde=hoyD>0?hoyD:1; lista=P.filter(p=>p.dia>=desde&&p.estado!=="full").slice(0,5); titulo="Próximos pagos"; }
+  $("calDia").innerHTML=`<div class="card"><h3>${titulo}</h3>${lista.length?lista.map(cardPago).join(""):`<div class="mut">Nada que pagar ${CAL_SEL?"este día":"pendiente"} 🎉</div>`}</div>`;
+  // semanas
+  const sem={}; P.forEach(p=>{ const f=MES+"-"+String(p.dia).padStart(2,"0"), l=lunes(f); (sem[l]=sem[l]||[]).push(p); });
+  $("calSemanas").innerHTML=Object.keys(sem).sort().map(l=>{ const ps=sem[l], mi=ps.reduce((a,p)=>a+faltaMin(p),0), to=ps.reduce((a,p)=>a+faltaTot(p),0);
+    const fin=(()=>{const x=new Date(l+"T12:00:00");x.setDate(x.getDate()+6);return x;})();
+    return `<div class="row"><div class="l"><div>Semana del ${+l.slice(8,10)} al ${fin.getDate()}</div><small>${ps.map(p=>p.nombre).join(" · ")}</small></div>
+      <div style="text-align:right">${to?`<div class="m ok">${copK(to)}</div><small class="mut">mínimo ${copK(mi)}</small>`:`<div class="m mut">✓ al día</div>`}</div></div>`; }).join("")||`<div class="mut">Sin pagos</div>`;
+}
+function cardPago(p){
+  const ic={tc:"💳",cr:"🏦",fx:"🧾"}[p.k];
+  if(p.estado==="full") return `<div class="pago ${p.k}"><div class="top"><b>${ic} ${esc(p.nombre)}</b><span class="mut">✓ pagado ${copK(p.pag)}</span></div></div>`;
+  if(p.k!=="tc"){
+    const btn = p.k==="fx" ? `pagarFijo('${p.id}')` : `pagarDeuda('${p.id}')`;
+    return `<div class="pago ${p.k}"><div class="top"><div><b>${ic} ${esc(p.nombre)}</b><br><small class="mut">Día ${p.dia}</small></div><div class="m">${cop(p.total-p.pag)}</div></div>
+      <button class="btn" style="margin-top:9px" onclick="${btn}">Pagar</button></div>`;
+  }
+  const minTxt = p.estado==="min" ? `<small class="ok">✓ Mínimo pagado (${copK(p.pag)})</small>` : `<small class="mut">Mínimo: <b style="color:var(--tx)">${cop(p.min)}</b></small>`;
+  return `<div class="pago tc"><div class="top"><div><b>${ic} ${esc(p.nombre)}</b><br><small class="mut">Pagar antes del día ${p.dia}</small></div></div>
+    <div style="margin-top:6px">${minTxt}</div>
+    <div class="meta"><div style="display:flex;justify-content:space-between;align-items:center"><span>🎯 Pago total</span><b>${cop(p.total)}</b></div>
+      <small class="mut">${p.ahorro>500?`Si lo pagas completo te ahorras ≈ <b class="ok">${cop(p.ahorro)}</b> de intereses este mes`:"Déjala en cero y no pagas intereses"}</small></div>
+    <div class="two" style="margin-top:9px">${p.estado==="min"?"":`<button class="btn min" style="margin:0" onclick="pagarDeuda('${p.id}',${Math.round(Math.max(0,p.min-p.pag))})">Pagar mínimo</button>`}
+      <button class="btn" style="margin:0" onclick="pagarDeuda('${p.id}',${Math.round(p.total)})">Pagar total 💪</button></div></div>`;
 }
 
 /* ---- Asesor ---- */
@@ -844,7 +961,7 @@ function copiarResumen(){
   const ds=CFG.deudas.map(d=>{ const i=infoDeuda(d); if(esTC(d)) return `- 💳 ${d.nombre}: usado ${cop(d.saldo)} de cupo ${cop(d.cupo)}, tasa ${d.tasa||0}% ${d.tasaTipo==="ea"?"EA":"mensual"}, manejo ${cop(d.manejo)}/mes`; return `- ${d.nombre}: saldo ${cop(d.saldo)}, cuota ${cop(d.cuota)}, tasa ${d.tasa||0}% ${d.tasaTipo==="ea"?"EA":"mensual"}, interés≈${cop(i.interesMes)}/mes, termina en ${mesesTxt(i.base.meses)}`; }).join("\n");
   const txt=`Resumen financiero ${ymTxt(MES)}
 Ingresos: ${cop(r.ing)} (de Cambios YH: ${cop(r.ingCambios)})
-Gastos: ${cop(r.gas)}  ·  Me quedó: ${cop(r.ing-r.gas)}
+Gastos: ${cop(r.gas)}  ·  Me quedó: ${cop(r.ing-r.gas)}  ·  Venía de antes: ${cop(arrastre(MES,todos()))}
 Promedio 4 meses → ingreso ${cop(ingProm)}, gasto ${cop(gasProm)}
 Intereses pagados: ${cop(r.intereses)}  ·  Intereses del negocio: ${cop(r.intNeg)}
 Compras con tarjeta: ${cop(r.tc)} · pagado a tarjetas: ${cop(r.pagoTC)} · manejo: ${cop(r.manejo)}
@@ -892,7 +1009,7 @@ function cerrarModal(){ $("modal").classList.remove("on"); }
 
 /* ---- Demo ---- */
 function cargarDemo(){
-  CFG=freshCfg(); CFG.deudas[0].saldo=38000000; CFG.deudas[0].tasa=1.4; CFG.deudas[1].saldo=22000000; CFG.deudas[1].tasa=0;
+  CFG=freshCfg(); CFG.inicio=ymAdd(ymNow(),-2)+"-01"; CFG.deudas[0].saldo=38000000; CFG.deudas[0].tasa=1.4; CFG.deudas[1].saldo=22000000; CFG.deudas[1].tasa=0;
   CFG.deudas.push({id:"d3",tipo:"tarjeta",nombre:"Visa Bancolombia",saldo:4200000,cupo:6000000,corte:30,manejo:32000,cuota:450000,tasa:28.5,tasaTipo:"ea",dia:15,notas:""});
   CFG.deudas.push({id:"d4",tipo:"tarjeta",nombre:"Mastercard Davivienda",saldo:800000,cupo:5000000,corte:20,manejo:0,cuota:120000,tasa:27.9,tasaTipo:"ea",dia:5,notas:""});
   CFG.deudas.push({id:"d5",tipo:"credito",nombre:"Crédito libre inversión",saldo:12000000,cuota:650000,tasa:1.8,tasaTipo:"m",dia:20,notas:""});
