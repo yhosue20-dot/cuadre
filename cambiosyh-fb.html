@@ -4017,7 +4017,7 @@ async function hashPin(p){
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 function bloquear(){
-  try{ if(Date.now()-(+localStorage.getItem("yhUnlock")||0) < 12*3600000) return; }catch(e){}
+  try{ if(Date.now()-(+localStorage.getItem("yhUnlock")||0) < 72*3600000) return; }catch(e){}
   if(!S.pinHash) return;
   const l=$("lockScreen"); if(!l) return;
   l.style.display="flex"; $("lockPin").value=""; $("lockMsg").textContent="";
